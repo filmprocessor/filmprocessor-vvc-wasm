@@ -1,0 +1,45 @@
+{
+  "name": "@filmprocessor/vvc-wasm",
+  "version": "0.1.0",
+  "description": "Standalone VVdeC WebAssembly decoding with JavaScript bindings and a silent preview.",
+  "type": "module",
+  "exports": "./src/index.js",
+  "files": [
+    "src",
+    "examples",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "SECURITY.md",
+    "scripts",
+    "licenses"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "bash scripts/build.sh",
+    "test:wasm": "node --test test/wasm.js",
+    "test:browser": "node --test test/browser.js"
+  },
+  "license": "BSD-3-Clause-Clear",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/filmprocessor/filmprocessor-vvc-wasm.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "homepage": "https://github.com/filmprocessor/filmprocessor-vvc-wasm#readme",
+  "bugs": {
+    "url": "https://github.com/filmprocessor/filmprocessor-vvc-wasm/issues"
+  },
+  "devDependencies": {
+    "playwright": "1.59.1"
+  },
+  "keywords": [
+    "vvc",
+    "h266",
+    "wasm",
+    "vvdec",
+    "decoder"
+  ]
+}

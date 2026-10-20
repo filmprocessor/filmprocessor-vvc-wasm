@@ -1,0 +1,9 @@
+Copyright 2026 FilmProcessor.
+
+The C bridge and JavaScript integration are derived from FilmProcessor's VVC
+integration, extracted on 20 October 2026. The decoder implementation is VVdeC,
+Copyright (c) 2018-2024 Fraunhofer-Gesellschaft zur Förderung der angewandten
+Forschung e.V. & The VVdeC Authors, under BSD-3-Clause-Clear.
+See licenses/VVdeC.txt. SIMD Everywhere (SIMDe) is under the MIT license;
+see licenses/SIMDe.txt. Built binary distributions must retain both notices.
+No patent license is granted. VVdeC is a registered trademark of Fraunhofer.
