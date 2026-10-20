@@ -15,3 +15,17 @@ vvencapp -i build/gradient.yuv -s 64x64 -r 24 -f 4 --preset faster -q 28 -o test
 VVenC is an optional development tool, not bundled in this package.
 The real decoder regression checks dimensions, frame count and approximate
 luma means (95, 111, 127, 143), independently of encoded byte identity.
+
+## MP4 fixtures with sound
+
+`gradient-audio.mp4` contains 840 synthetic 64×64 frames at 24 fps and a
+35-second 440 Hz sine encoded as stereo AAC at 48 kHz. `gradient-surround.mp4`
+contains the first three seconds with six independent low-level sine tones
+(220, 330, 440, 60, 550 and 660 Hz) encoded as 5.1 AAC at 48 kHz.
+
+The luma formula is `32 + ((x + y + frame) % 192)`, with neutral chroma 128.
+The same VVenC version above encodes it with `-ip 1 --preset faster -q 28`.
+FFmpeg 8.0.1 first muxes the raw stream into MP4 at 24 fps, then muxes the
+synthetic audio into a faststart MP4. The fixtures contain no third-party media.
+All-intra video avoids guessing reorder timestamps when muxing a raw stream.
+Both complete files are independently decoded with `ffmpeg -xerror` before use.

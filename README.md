@@ -1,7 +1,8 @@
 # FilmProcessor VVC Wasm Decoder
 
 Standalone JavaScript bindings and a portable Emscripten build for Fraunhofer
-VVdeC. Decode H.266/VVC Annex-B data into owned YUV 4:2:0 frame arrays.
+VVdeC. Decode H.266/VVC Annex-B data into owned YUV 4:2:0 frame arrays,
+or play local VVC MP4 files with synchronised PCM/AAC sound.
 
 ## Build
 
@@ -54,7 +55,40 @@ and `vPlane`. This wrapper supports 8/10-bit YUV 4:2:0. Chroma planes are rounde
 up for odd dimensions, row padding is removed, and arrays remain valid after the
 next decode. Other chroma formats are rejected explicitly.
 
-## Silent preview
+## MP4 playback with sound
+
+Build the decoder, serve the repository with `python3 -m http.server 8080`, and
+open `examples/player.html`. Load a local non-fragmented VVC MP4/MOV file with
+PCM or AAC audio, then press Play. Controls include pause/resume, volume and
+seeking. Sound starts only after a user gesture. Files remain on the device.
+
+The player uses the AudioContext clock and container presentation timestamps.
+AAC decoding requires browser WebCodecs support. Multichannel audio is retained
+in the decoded buffer; the browser mixes it for the available output device.
+No spatial panning algorithms are included.
+
+```js
+import {openVVCMP4} from './src/player.js';
+const player = await openVVCMP4(file, {canvas, matrix: 'bt709'});
+await player.play(); // call from a user interaction
+await player.seek(10);
+player.pause();
+await player.close();
+```
+
+This is a bounded local-file demo: 64 MiB input and 128 MiB decoded audio by
+default. Audio is decoded before playback. Seeking decodes picture from the
+beginning, so distant seeks can be slow. The player does not support fragmented
+MP4, encrypted media, streaming delivery or arbitrary edit lists. It does not
+claim feature-length or realtime 4K performance. Await playback control calls.
+The caller supplies the correct colour matrix and range; no HDR tone mapping is
+performed. The player owns and closes its AudioContext, including an injected one.
+
+The reusable audio reader is vendored from FilmProcessor Audio Streams under MIT;
+see `vendor/audio-streams/README.md` and its licence. No network authentication,
+product policies or FilmProcessor service integration is bundled.
+
+## Raw-stream preview
 
 Serve the built repository with `python3 -m http.server 8080` and open
 `examples/preview.html`. Select a small raw `.vvc`/`.266` Annex-B file and choose
@@ -67,7 +101,7 @@ colour metadata. It does not tone-map HDR or perform display colour management.
 
 ## Scope and validation
 
-The package is a decoder integration, not FilmProcessor's complete media player.
+The package contains a decoder integration and a bounded local MP4 player.
 No claim is made for realtime 4K, feature-length playback or universal browser
 support. Unit tests exercise frame copying, lifecycle, Annex-B splitting and
 conversion. `test:wasm` exercises the real local build with a synthetic fixture.
@@ -76,7 +110,11 @@ The fixture contains no third-party footage; its provenance is in `test/fixtures
 ## Browser regression
 
 After building, run `npm ci`, `npx playwright install chromium`, then
-`npm run test:browser`. The Chromium harness is headless and muted.
+`npm run test:browser`. The Chromium harness is headless and muted. Tests measure
+audio buffers without listening. They cover raw-stream decoding, five MP4 cold
+starts, 30 seconds of playback, picture/audio clock alignment, pause/resume,
+forward/backward seeking, and six-channel AAC decoding. Synthetic MP4 fixtures
+use all-intra VVC; reordered and complex edited streams need broader coverage.
 
 ## Licensing
 

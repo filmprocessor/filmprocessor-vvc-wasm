@@ -1,9 +1,12 @@
 {
   "name": "@filmprocessor/vvc-wasm",
-  "version": "0.1.0",
-  "description": "Standalone VVdeC WebAssembly decoding with JavaScript bindings and a silent preview.",
+  "version": "0.2.0",
+  "description": "VVC WebAssembly decoding and local MP4 playback with synchronised PCM/AAC sound.",
   "type": "module",
-  "exports": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./player": "./src/player.js"
+  },
   "files": [
     "src",
     "examples",
@@ -12,13 +15,14 @@
     "NOTICE",
     "SECURITY.md",
     "scripts",
-    "licenses"
+    "licenses",
+    "vendor"
   ],
   "scripts": {
     "test": "node --test test/*.test.js",
     "build": "bash scripts/build.sh",
     "test:wasm": "node --test test/wasm.js",
-    "test:browser": "node --test test/browser.js"
+    "test:browser": "node --test test/browser.js test/player-browser.js"
   },
   "license": "BSD-3-Clause-Clear",
   "repository": {
