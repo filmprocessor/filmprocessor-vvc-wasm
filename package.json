@@ -4,9 +4,16 @@
   "description": "VVC WebAssembly decoding and local MP4 playback with synchronised PCM/AAC sound.",
   "type": "module",
   "exports": {
-    ".": "./src/index.js",
-    "./player": "./src/player.js"
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./player": {
+      "types": "./src/player.d.ts",
+      "default": "./src/player.js"
+    }
   },
+  "types": "./src/index.d.ts",
   "files": [
     "src",
     "examples",
@@ -15,14 +22,16 @@
     "NOTICE",
     "SECURITY.md",
     "scripts",
-    "licenses",
-    "vendor"
+    "licenses"
   ],
   "scripts": {
     "test": "node --test test/*.test.js",
     "build": "bash scripts/build.sh",
     "test:wasm": "node --test test/wasm.js",
-    "test:browser": "node --test test/browser.js test/player-browser.js"
+    "test:browser": "node --test test/browser.js test/player-browser.js",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "license": "BSD-3-Clause-Clear",
   "repository": {
@@ -36,8 +45,16 @@
   "bugs": {
     "url": "https://github.com/filmprocessor/filmprocessor-vvc-wasm/issues"
   },
+  "dependencies": {
+    "@filmprocessor/audio-streams": "https://github.com/filmprocessor/filmprocessor-audio-streams/archive/0a93ea8d20cd90485b0833788e31b2b81cd7dd89.tar.gz"
+  },
   "devDependencies": {
-    "playwright": "1.59.1"
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "globals": "16.5.0",
+    "playwright": "1.59.1",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3"
   },
   "keywords": [
     "vvc",

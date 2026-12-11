@@ -8,5 +8,5 @@ See licenses/VVdeC.txt. SIMD Everywhere (SIMDe) is under the MIT license;
 see licenses/SIMDe.txt. Built binary distributions must retain both notices.
 No patent license is granted. VVdeC is a registered trademark of Fraunhofer.
 
-The vendored FilmProcessor Audio Streams reader is MIT licensed; retain
-vendor/audio-streams/LICENSE when redistributing it.
+The audio reader is the separate FilmProcessor Audio Streams package, under
+the Apache License 2.0.

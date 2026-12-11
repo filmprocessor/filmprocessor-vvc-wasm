@@ -84,9 +84,11 @@ claim feature-length or realtime 4K performance. Await playback control calls.
 The caller supplies the correct colour matrix and range; no HDR tone mapping is
 performed. The player owns and closes its AudioContext, including an injected one.
 
-The reusable audio reader is vendored from FilmProcessor Audio Streams under MIT;
-see `vendor/audio-streams/README.md` and its licence. No network authentication,
-product policies or FilmProcessor service integration is bundled.
+The audio reader is the `@filmprocessor/audio-streams` package, installed by
+`npm ci` from its repository at a pinned commit. A page that loads
+`src/player.js` without a bundler maps that name with an import map, as
+`examples/player.html` does. No network authentication, product policies or
+FilmProcessor service integration is bundled.
 
 ## Raw-stream preview
 
@@ -115,6 +117,14 @@ audio buffers without listening. They cover raw-stream decoding, five MP4 cold
 starts, 30 seconds of playback, picture/audio clock alignment, pause/resume,
 forward/backward seeking, and six-channel AAC decoding. Synthetic MP4 fixtures
 use all-intra VVC; reordered and complex edited streams need broader coverage.
+
+## Development
+
+Run `npm ci`, then `npm run lint`, `npm run format:check` and `npm test`.
+`npm run format` applies the Prettier style. Type definitions sit beside the
+sources in `src/*.d.ts`, and `test/types.test.js` checks that they declare
+every export. The MP4 reader is split into modules under `src/mp4/`, re-exported
+by `src/mp4-demuxer.js`.
 
 ## Licensing
 

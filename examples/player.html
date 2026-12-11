@@ -1,43 +1,140 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>VVC MP4 Player</title>
-<style>
-body{font:16px system-ui;max-width:52rem;margin:2rem auto;padding:0 1rem}canvas{width:100%;height:auto;background:#111}
-button,input,select{font:inherit} .controls{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;margin:1rem 0}#seek{flex:1;min-width:10rem}#status{min-height:2em}
-</style>
-<h1>VVC MP4 Player</h1>
-<p>Open a local VVC MP4 with PCM or AAC sound. Files stay on your device. Demo limit: 64 MiB.</p>
-<div class="controls"><input id="file" aria-label="VVC MP4 file" type="file" accept=".mp4,.mov,.m4v">
-<label>Matrix <select id="matrix"><option>bt709</option><option>bt601</option><option>bt2020</option></select></label>
-<label><input id="range" type="checkbox"> Full range</label><button id="load">Load</button></div>
-<canvas id="canvas" width="640" height="360"></canvas>
-<div class="controls">
-<button id="play" disabled>Play</button><button id="back" disabled aria-label="Back ten seconds">−10 s</button>
-<input id="seek" aria-label="Playback position" type="range" min="0" max="1" step=".01" value="0" disabled>
-<button id="forward" disabled aria-label="Forward ten seconds">+10 s</button>
-<label>Volume <input id="volume" aria-label="Volume" type="range" min="0" max="1" step=".01" value="1"></label>
-<button id="close" aria-label="Close file" disabled>×</button></div>
-<p id="status" role="status">Select an MP4</p>
-<script type="module">
-import {openVVCMP4} from '../src/player.js';
-const $=id=>document.getElementById(id);
-let player=null,busy=false;
-const controls=['play','back','forward','seek','close'];
-const disabled=value=>controls.forEach(id=>$(id).disabled=value);
-const fail=error=>{$('status').textContent=error.message;};
-async function run(action){if(busy)return;busy=true;disabled(true);try{await action();}catch(e){fail(e);}finally{busy=false;disabled(!player);}}
-$('load').onclick=()=>run(async()=>{
-  const file=$('file').files[0];if(!file)throw Error('Select an MP4');
-  await player?.close();player=null;window.demoPlayer=null;$('status').textContent='Loading picture and sound';
-  player=await openVVCMP4(file,{canvas:$('canvas'),matrix:$('matrix').value,fullRange:$('range').checked,onError:fail,
-    onState:state=>{$('play').textContent=state.playing?'Pause':'Play';$('seek').max=state.duration;$('seek').value=state.currentTime;
-      $('status').textContent=state.closed?'Closed':`${state.playing?'Playing':'Paused'} · ${state.currentTime.toFixed(1)} / ${state.duration.toFixed(1)} s · ${state.hasAudio?'Sound available':'No audio track'}`;}
-  });window.demoPlayer=player;player.setVolume(Number($('volume').value));
-});
-$('play').onclick=()=>run(()=>player.playing?player.pause():player.play());
-$('seek').onchange=()=>run(()=>player.seek(Number($('seek').value)));
-$('back').onclick=()=>run(()=>player.seek(player.currentTime-10));
-$('forward').onclick=()=>run(()=>player.seek(player.currentTime+10));
-$('volume').oninput=()=>player?.setVolume(Number($('volume').value));
-$('close').onclick=()=>run(async()=>{await player?.close();player=null;window.demoPlayer=null;});
-</script></html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width" />
+  <title>VVC MP4 Player</title>
+  <style>
+    body {
+      font: 16px system-ui;
+      max-width: 52rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    canvas {
+      width: 100%;
+      height: auto;
+      background: #111;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin: 1rem 0;
+    }
+    #seek {
+      flex: 1;
+      min-width: 10rem;
+    }
+    #status {
+      min-height: 2em;
+    }
+  </style>
+  <h1>VVC MP4 Player</h1>
+  <p>Open a local VVC MP4 with PCM or AAC sound. Files stay on your device. Demo limit: 64 MiB.</p>
+  <div class="controls">
+    <input id="file" aria-label="VVC MP4 file" type="file" accept=".mp4,.mov,.m4v" />
+    <label
+      >Matrix
+      <select id="matrix">
+        <option>bt709</option>
+        <option>bt601</option>
+        <option>bt2020</option>
+      </select></label
+    >
+    <label><input id="range" type="checkbox" /> Full range</label><button id="load">Load</button>
+  </div>
+  <canvas id="canvas" width="640" height="360"></canvas>
+  <div class="controls">
+    <button id="play" disabled>Play</button
+    ><button id="back" disabled aria-label="Back ten seconds">−10 s</button>
+    <input
+      id="seek"
+      aria-label="Playback position"
+      type="range"
+      min="0"
+      max="1"
+      step=".01"
+      value="0"
+      disabled
+    />
+    <button id="forward" disabled aria-label="Forward ten seconds">+10 s</button>
+    <label
+      >Volume
+      <input id="volume" aria-label="Volume" type="range" min="0" max="1" step=".01" value="1"
+    /></label>
+    <button id="close" aria-label="Close file" disabled>×</button>
+  </div>
+  <p id="status" role="status">Select an MP4</p>
+  <script type="importmap">
+    {
+      "imports": {
+        "@filmprocessor/audio-streams": "../node_modules/@filmprocessor/audio-streams/src/index.js"
+      }
+    }
+  </script>
+  <script type="module">
+    import { openVVCMP4 } from '../src/player.js';
+    const $ = (id) => document.getElementById(id);
+    let player = null,
+      busy = false;
+    const controls = ['play', 'back', 'forward', 'seek', 'close'];
+    const disabled = (value) => controls.forEach((id) => ($(id).disabled = value));
+    const fail = (error) => {
+      $('status').textContent = error.message;
+    };
+    async function run(action) {
+      if (busy) return;
+      busy = true;
+      disabled(true);
+      try {
+        await action();
+      } catch (e) {
+        fail(e);
+      } finally {
+        busy = false;
+        disabled(!player);
+      }
+    }
+    $('load').onclick = () =>
+      run(async () => {
+        const file = $('file').files[0];
+        if (!file) throw Error('Select an MP4');
+        await player?.close();
+        player = null;
+        window.demoPlayer = null;
+        $('status').textContent = 'Loading picture and sound';
+        player = await openVVCMP4(file, {
+          canvas: $('canvas'),
+          matrix: $('matrix').value,
+          fullRange: $('range').checked,
+          onError: fail,
+          onState: (state) => {
+            $('play').textContent = state.playing ? 'Pause' : 'Play';
+            $('seek').max = state.duration;
+            $('seek').value = state.currentTime;
+            $('status').textContent = state.closed
+              ? 'Closed'
+              : `${state.playing ? 'Playing' : 'Paused'} · ${state.currentTime.toFixed(1)} / ${state.duration.toFixed(1)} s · ${state.hasAudio ? 'Sound available' : 'No audio track'}`;
+          },
+        });
+        window.demoPlayer = player;
+        player.setVolume(Number($('volume').value));
+      });
+    $('play').onclick = () => run(() => (player.playing ? player.pause() : player.play()));
+    $('seek').onchange = () => run(() => player.seek(Number($('seek').value)));
+    $('back').onclick = () => run(() => player.seek(player.currentTime - 10));
+    $('forward').onclick = () => run(() => player.seek(player.currentTime + 10));
+    $('volume').oninput = () => player?.setVolume(Number($('volume').value));
+    $('close').onclick = () =>
+      run(async () => {
+        await player?.close();
+        player = null;
+        window.demoPlayer = null;
+      });
+  </script>
+</html>

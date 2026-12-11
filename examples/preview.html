@@ -1,23 +1,121 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>VVC Wasm Decoder</title>
-<style>body{font:16px system-ui;max-width:52rem;margin:2rem auto;padding:0 1rem}canvas{max-width:100%;height:auto;background:#111}label{display:inline-block;margin:.5rem}button,input,select{font:inherit}#status{min-height:2em;overflow-wrap:anywhere}</style>
-<h1>VVC Wasm Decoder</h1><p>Silent preview of raw Annex-B VVC, up to 64 MiB. Fixed frame-rate pacing; no MP4 demuxing, HDR tone mapping or audio.</p>
-<input id="file" aria-label="Raw VVC file" type="file" accept=".vvc,.266,.h266">
-<label>FPS <input id="fps" type="number" min="1" max="120" value="24"></label>
-<label>Matrix <select id="matrix"><option>bt709</option><option>bt601</option><option>bt2020</option></select></label>
-<label><input id="range" type="checkbox"> Full range</label>
-<button id="play">Preview</button><button id="stop" aria-label="Stop preview" title="Stop preview">×</button>
-<p id="status" role="status"></p><canvas id="canvas" width="640" height="360"></canvas>
-<script type="module">
-import {createVVCDecoder,splitAnnexB,yuv420ToRGBA} from '../src/index.js';
-const $=id=>document.getElementById(id);let running=false,stopped=false;
-$('stop').onclick=()=>{stopped=true;};
-$('play').onclick=async()=>{if(running)return;const file=$('file').files[0];if(!file){$('status').textContent='Select a raw VVC file';return;}const fps=Number($('fps').value);if(!Number.isFinite(fps)||fps<1||fps>120){$('status').textContent='FPS must be between 1 and 120';return;}
- running=true;stopped=false;$('play').disabled=true;let decoder,count=0;
- try{if(file.size>64*1024*1024)throw Error('Demo file limit is 64 MiB');$('status').textContent='Loading decoder';const bytes=new Uint8Array(await file.arrayBuffer());decoder=await createVVCDecoder();const matrix=$('matrix').value,fullRange=$('range').checked;
- const draw=async frame=>{const canvas=$('canvas');canvas.width=frame.width;canvas.height=frame.height;canvas.getContext('2d').putImageData(new ImageData(yuv420ToRGBA(frame,{matrix,fullRange}),frame.width,frame.height),0,0);count++;$('status').textContent=`Decoded ${count} frames`;await new Promise(r=>setTimeout(r,1000/fps));};
- for(const nal of splitAnnexB(bytes)){if(stopped)break;const f=decoder.decodeAccessUnit(nal);if(f)await draw(f);else await new Promise(r=>setTimeout(r,0));}
- if(!stopped){for(let f;(f=decoder.flushFrame());){if(stopped)break;await draw(f);}}
- $('status').textContent=`${stopped?'Stopped':'Finished'}: ${count} frames`;
- }catch(e){$('status').textContent=e.message;}finally{decoder?.destroy();running=false;$('play').disabled=false;}
-};
-</script></html>
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><title>
+    VVC Wasm Decoder
+  </title>
+  <style>
+    body {
+      font: 16px system-ui;
+      max-width: 52rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      background: #111;
+    }
+    label {
+      display: inline-block;
+      margin: 0.5rem;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+    #status {
+      min-height: 2em;
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <h1>VVC Wasm Decoder</h1>
+  <p>
+    Silent preview of raw Annex-B VVC, up to 64 MiB. Fixed frame-rate pacing; no MP4 demuxing, HDR
+    tone mapping or audio.
+  </p>
+  <input id="file" aria-label="Raw VVC file" type="file" accept=".vvc,.266,.h266" />
+  <label>FPS <input id="fps" type="number" min="1" max="120" value="24" /></label>
+  <label
+    >Matrix
+    <select id="matrix">
+      <option>bt709</option>
+      <option>bt601</option>
+      <option>bt2020</option>
+    </select></label
+  >
+  <label><input id="range" type="checkbox" /> Full range</label>
+  <button id="play">Preview</button
+  ><button id="stop" aria-label="Stop preview" title="Stop preview">×</button>
+  <p id="status" role="status"></p>
+  <canvas id="canvas" width="640" height="360"></canvas>
+  <script type="module">
+    import { createVVCDecoder, splitAnnexB, yuv420ToRGBA } from '../src/index.js';
+    const $ = (id) => document.getElementById(id);
+    let running = false,
+      stopped = false;
+    $('stop').onclick = () => {
+      stopped = true;
+    };
+    $('play').onclick = async () => {
+      if (running) return;
+      const file = $('file').files[0];
+      if (!file) {
+        $('status').textContent = 'Select a raw VVC file';
+        return;
+      }
+      const fps = Number($('fps').value);
+      if (!Number.isFinite(fps) || fps < 1 || fps > 120) {
+        $('status').textContent = 'FPS must be between 1 and 120';
+        return;
+      }
+      running = true;
+      stopped = false;
+      $('play').disabled = true;
+      let decoder,
+        count = 0;
+      try {
+        if (file.size > 64 * 1024 * 1024) throw Error('Demo file limit is 64 MiB');
+        $('status').textContent = 'Loading decoder';
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        decoder = await createVVCDecoder();
+        const matrix = $('matrix').value,
+          fullRange = $('range').checked;
+        const draw = async (frame) => {
+          const canvas = $('canvas');
+          canvas.width = frame.width;
+          canvas.height = frame.height;
+          canvas
+            .getContext('2d')
+            .putImageData(
+              new ImageData(yuv420ToRGBA(frame, { matrix, fullRange }), frame.width, frame.height),
+              0,
+              0,
+            );
+          count++;
+          $('status').textContent = `Decoded ${count} frames`;
+          await new Promise((r) => setTimeout(r, 1000 / fps));
+        };
+        for (const nal of splitAnnexB(bytes)) {
+          if (stopped) break;
+          const f = decoder.decodeAccessUnit(nal);
+          if (f) await draw(f);
+          else await new Promise((r) => setTimeout(r, 0));
+        }
+        if (!stopped) {
+          for (let f; (f = decoder.flushFrame());) {
+            if (stopped) break;
+            await draw(f);
+          }
+        }
+        $('status').textContent = `${stopped ? 'Stopped' : 'Finished'}: ${count} frames`;
+      } catch (e) {
+        $('status').textContent = e.message;
+      } finally {
+        decoder?.destroy();
+        running = false;
+        $('play').disabled = false;
+      }
+    };
+  </script>
+</html>
